@@ -44,6 +44,7 @@ A proposta parte dos requisitos descritos no documento do projeto: transporte es
 | **Notificações push** | Firebase Cloud Messaging (proposta) | Entrega de notificações aos aplicativos. |
 | **Otimização de rotas** | OR-Tools + serviço de roteamento (a avaliar) | Otimização e cálculo de itinerários. |
 
+
 > **Diretriz:** começar com um monólito modular Django. O Django será a fonte principal das regras de negócio e das operações sensíveis. O Supabase será utilizado prioritariamente como PostgreSQL gerenciado e, se aprovado, para Storage e recursos complementares. Evitar duplicar regras de negócio entre Django e acesso direto do frontend ao banco.
 
 A escolha final entre Supabase, Neon, Render ou outro provedor deve considerar custo, região de hospedagem, backups, recuperação, suporte a PostGIS, limites de conexão, disponibilidade e requisitos de proteção de dados.
@@ -519,3 +520,4 @@ backend/
 - PostGIS no Supabase: https://supabase.com/docs/guides/database/extensions/postgis
 - PostgreSQL: https://www.postgresql.org/docs/
 - Google OR-Tools: https://developers.google.com/optimization
+
