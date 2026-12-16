@@ -134,76 +134,129 @@ Por tratar **dados pessoais de crianças** e **informações sensíveis de saúd
 
 ---
 
-## 📑 7. Índice de Documentação e Entregáveis (Marco 1 — M1)
+## 📑 7. Entregas por Marco (Guia de Apresentação — M1 e M2)
 
-Todos os artefatos exigidos no **Marco 1 (Imersão no Problema, Planejamento da Arquitetura e Setup da Engenharia)** estão versionados e organizados neste repositório:
+Todos os artefatos exigidos pela disciplina estão organizados por Marco para facilitar a apresentação e validação pelo docente orientador:
 
-| Entregável do Marco 1 | Arquivo / Localização | Conteúdo Principal |
+### ✅ Marco 1 (M1) — Iniciação, Arquitetura & Setup *(Entregue em 02/12/2026 | Peso: 10%)*
+
+| Entregável do Marco 1 | Arquivo / Link Oficial | O que foi entregue |
 | :--- | :--- | :--- |
 | **1. BRD, PRD e Personas** | [`docs/premissa_projeto.md`](docs/premissa_projeto.md) | Problema, metas (LBI Art. 28 e 48), mapa `As-Is / To-Be`, `US01`, `US02` e as 5 Personas. |
-| **2. Arquitetura, ADRs e C4** | [`docs/ADR-arquitetura.md`](docs/ADR-arquitetura.md) | `ADR-001` a `ADR-005` + Diagramas C4 (Contexto, Contêineres, Módulos Django e Infraestrutura Cloud). |
+| **2. Arquitetura, ADRs e C4** | [`docs/ADR-arquitetura.md`](docs/ADR-arquitetura.md) | `ADR-001` a `ADR-005` + Diagramas C4 (Contexto, Contêineres, Módulos Django e Infraestrutura Cloud) em Mermaid. |
 | **3. Modelagem de Dados (v0.1)** | [`docs/modelagem-arquitetura-v0.1.md`](docs/modelagem-arquitetura-v0.1.md) | Dicionário completo das 23 entidades em 6 domínios, cardinalidades, regras de integridade e LGPD. |
-| **4. Backlog, Sprints e Kanban** | [`docs/backlog-sprint-planning.md`](docs/backlog-sprint-planning.md) & [📋 Quadro Kanban no Trello](https://trello.com/b/mrON8JzB/projeto-16-transporte-escolar-inclusivo-kanban-backlog) | Épicos, 16 Histórias de Usuário/Entregáveis pontuadas em *Story Points* (Fibonacci) e distribuídas nos Marcos M1 a M4. |
-| **5. Wireframes e Fluxo de Telas** | [`docs/wireframes-fluxo-telas.md`](docs/wireframes-fluxo-telas.md) & [🎨 Protótipo no Figma](https://www.figma.com/design/caIccM5BeNfomthMS7QNVl) | Fluxo de navegação e protótipos de baixa/média fidelidade para as 5 Personas (Monitora, Motorista, Mãe, Gestor e Diretora). |
+| **4. Backlog, Sprints e Kanban** | [`docs/backlog-sprint-planning.md`](docs/backlog-sprint-planning.md) & [📋 Quadro Kanban no Trello](https://trello.com/b/mrON8JzB/projeto-16-transporte-escolar-inclusivo-kanban-backlog) | Épicos, 16 Histórias de Usuário/Entregáveis pontuadas em *Story Points* (128 pts) e distribuídas nos Marcos M1 a M4. |
+| **5. Wireframes Responsivos** | [`docs/wireframes-fluxo-telas.md`](docs/wireframes-fluxo-telas.md) & [🎨 Protótipo no Figma](https://www.figma.com/design/caIccM5BeNfomthMS7QNVl) | 10 telas editáveis (5 Desktop `1440×900` + 5 Mobile `390×844`) baseadas nas 5 Personas e cenários de uso. |
 | **6. Design System & Figma MCP** | [`docs/design-system-rules.md`](docs/design-system-rules.md) & [`CLAUDE.md`](CLAUDE.md) | Tokens de alto contraste (WCAG AA/AAA), componentes `shadcn/ui`, alvos de toque `>= 56px` e regras Figma-to-Code. |
-| **7. Governança e GitFlow** | [`CONTRIBUTING.md`](CONTRIBUTING.md) & [`LICENSE`](LICENSE) | Estratégia de branches (`main`, `develop`, `feature/*`), Conventional Commits, Code Review e Licença MIT. |
-| **8. Templates de Colaboração** | [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md) & [`.github/ISSUE_TEMPLATE/user_story.md`](.github/ISSUE_TEMPLATE/user_story.md) | Padronização automática de Pull Requests e cadastro de Histórias de Usuário no GitHub Issues/Projects. |
+| **7. Governança e GitFlow** | [`CONTRIBUTING.md`](CONTRIBUTING.md), [`LICENSE`](LICENSE) e [`.github/`](.github/) | Branches `main` e `develop`, Conventional Commits, Code Review, Licença MIT e templates de PR e Issue. |
 
 ---
 
-## 📁 8. Estrutura do Repositório
+### ✅ Marco 2 (M2) — Desenvolvimento I / Ciclo Core *(Entrega: 13/01/2027 | Peso: 15%)*
+
+| Entregável do Marco 2 | Onde está no Repositório | O que foi implementado |
+| :--- | :--- | :--- |
+| **1. Software Funcional (Backend + Frontend Integrados)** | [`backend/`](backend/) & [`frontend/`](frontend/) | API REST modular em **Django 6 + DRF** integrada ao **Next.js 15 + TypeScript + Tailwind + TanStack Query + React Hook Form + Zod**, com **Google Fonts** e **Google Maps** integrado. |
+| **2. Banco de Dados (`migrations` + `seeds`)** | `backend/apps/*/migrations/` & [`seed_demo.py`](backend/apps/core/management/commands/seed_demo.py) | Migrations geradas e aplicadas nos 5 módulos (`organizations`, `accounts`, `students`, `schools`, `fleet`) + comando `python manage.py seed_demo` populando as 5 Personas, escolas, vagas, frota e solicitações. |
+| **3. Documentação da API (Swagger / OpenAPI)** | [`docs/openapi-schema.yaml`](docs/openapi-schema.yaml) & `/api/docs/` | Documentação interativa automática com **Swagger UI** (`/api/docs/`), **ReDoc** (`/api/redoc/`) e schema OpenAPI 3 versionado. |
+| **4. Testes Automatizados & Evidência Ágil** | [`backend/apps/core/tests.py`](backend/apps/core/tests.py) & [📋 Trello](https://trello.com/b/mrON8JzB/projeto-16-transporte-escolar-inclusivo-kanban-backlog) | **6 testes de integração passando (`OK`)** validando JWT, isolamento multi-organização, mascaramento LGPD, capacidade de vagas, bloqueio de CNH vencida e aprovação atômica de `Enrollment` + cards movimentados no Kanban. |
+
+#### Histórias de Usuário Implementadas no M2 (34 Story Points):
+- **`US03` (8 pts) — Autenticação Multi-Perfil (RBAC) e Isolamento por Organização:** Login JWT (`/api/auth/login/`, `/api/auth/me/`), `User` customizado com `UUID`, `OrganizationMembership` e `OrganizationScopedMixin` impedindo acesso cruzado entre prefeituras.
+- **`US04` (8 pts) — Cadastro de Alunos, Responsáveis e Necessidades (`StudentNeed`):** CRUD completo com validação **Zod** no frontend e **proteção LGPD no backend** (observações médicas `mobility_notes` mascaradas automaticamente como `[Acesso restrito — LGPD]` para perfis sem necessidade operacional).
+- **`US05` (5 pts) — Gestão de Escolas e Vagas Adaptadas:** CRUD de `School` e `Vacancy` validando `accessible_capacity <= total_capacity` + visualização georreferenciada no **Google Maps** com botão **"Navegar por Voz"**.
+- **`US06` (5 pts) — Frota Adaptada, Motoristas e Monitores:** CRUD de `Vehicle` (destaque para **Elevador Hidráulico** e vagas para cadeirantes), `Driver` (validação bloqueando CNH vencida) e `Monitor`.
+- **`US07` (8 pts) — Solicitações e Aprovação Atômica de Vínculo (`Enrollment`):** Endpoint `POST /api/requests/{id}/approve/` executando `transaction.atomic()`, validando vagas adaptadas livres, incrementando ocupação e emitindo o `Enrollment` oficial.
+
+---
+
+## ▶️ 8. Como Rodar Localmente (Demonstração M2)
+
+### 1. Backend (Django + DRF + Swagger — Porta `8000`)
+```bash
+cd backend
+python -m venv .venv
+# Windows: .\.venv\Scripts\activate  |  Linux/Mac: source .venv/bin/activate
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py seed_demo
+python manage.py runserver
+```
+- **Healthcheck:** `http://127.0.0.1:8000/api/health/`
+- **Swagger UI:** `http://127.0.0.1:8000/api/docs/`
+- **Testes automatizados:** `python manage.py test apps.core.tests -v 2`
+
+### 2. Frontend (Next.js + Tailwind + Google Maps — Porta `3000`)
+```bash
+cd frontend
+npm install
+npm run dev
+```
+- **Aplicação Web/Mobile:** `http://localhost:3000/login`
+
+### 🔑 Contas Demo das 5 Personas (Senha padrão: `Demo@2027`)
+| Persona | Perfil RBAC | E-mail | Comportamento LGPD |
+| :--- | :--- | :--- | :--- |
+| **Eng. Fernando ("Nando")** | `FLEET_MANAGER` | `fernando.gestor@prefeitura.gov.br` | Acesso completo + notas LGPD visíveis |
+| **Profa. Tássia Camargo** | `SCHOOL_DIRECTOR` | `tassia.diretora@escola.gov.br` | Gestão escolar + notas LGPD visíveis |
+| **Marisa ("Mari")** | `MONITOR` | `marisa.monitora@frota.gov.br` | Operação + notas LGPD visíveis |
+| **Seu Valdir ("Valdivino")** | `DRIVER` | `valdir.motorista@frota.gov.br` | Notas médicas `mobility_notes` **ocultadas** |
+| **Solange ("Sol")** | `GUARDIAN` | `solange.mae@familia.com` | Notas médicas restritas **ocultadas** |
+
+---
+
+## 📁 9. Estrutura Atual do Repositório
 
 ```text
 .
-├── .github/                  # Governança de Engenharia Colaborativa
-│   ├── ISSUE_TEMPLATE/
-│   │   └── user_story.md     # Template padrão de História de Usuário para o Kanban
-│   └── PULL_REQUEST_TEMPLATE.md
-├── backend/                  # API modular em Django + DRF (planejada para M2..M4)
-│   ├── config/
+├── .github/                  # Templates de Pull Request e Histórias de Usuário
+├── backend/                  # API modular em Django 6 + DRF + JWT + Swagger
+│   ├── config/               # settings.py (CORS, JWT, Spectacular, Postgres/SQLite) e urls.py
 │   ├── apps/
-│   │   ├── accounts/
-│   │   ├── organizations/
-│   │   ├── students/
-│   │   ├── guardians/
-│   │   ├── schools/
-│   │   ├── vacancies/
-│   │   ├── fleet/
-│   │   ├── routes/
-│   │   ├── trips/
-│   │   ├── tracking/
-│   │   ├── notifications/
-│   │   └── audit/
+│   │   ├── core/             # BaseModel (UUID), comando seed_demo.py e testes de integração
+│   │   ├── organizations/    # Organization
+│   │   ├── accounts/         # User customizado, OrganizationMembership, RBAC e isolamento tenant
+│   │   ├── students/         # Student, Guardian, StudentGuardian, StudentNeed (LGPD)
+│   │   ├── schools/          # School, Vacancy, TransportRequest (approve atômico), Enrollment
+│   │   └── fleet/            # Vehicle (elevador hidráulico), Driver (validação CNH), Monitor
 │   └── manage.py
-├── docs/                     # Documentação Técnica, Arquitetura, Backlog e UX
+├── docs/                     # Documentação Técnica, Arquitetura, Backlog, OpenAPI e UX
 │   ├── ADR-arquitetura.md
 │   ├── backlog-sprint-planning.md
 │   ├── design-system-rules.md
 │   ├── modelagem-arquitetura-v0.1.md
+│   ├── openapi-schema.yaml
 │   ├── premissa_projeto.md
 │   └── wireframes-fluxo-telas.md
-├── frontend/                 # Aplicação Next.js + TypeScript + Tailwind + shadcn/ui
-├── .gitignore                # Exclusão de artefatos Python, Node, .env e IDEs
+├── frontend/                 # Aplicação Next.js 15 + TypeScript + Tailwind + Google Maps
+│   └── src/
+│       ├── app/              # layout.tsx (Google Fonts), login/page.tsx (US03), page.tsx
+│       ├── components/       # DashboardTabs.tsx (US04-US07), GoogleMapEmbed.tsx, Providers.tsx
+│       ├── context/          # AuthContext.tsx (JWT)
+│       ├── lib/              # api.ts
+│       └── types/            # api.ts
 ├── CLAUDE.md                 # Regras de contexto e integração Figma MCP
 ├── CONTRIBUTING.md           # Guia de GitFlow, Conventional Commits e Code Review
 ├── LICENSE                   # Licença de Software Livre (MIT)
-└── README.md                 # Visão executiva do projeto
+└── README.md                 # Visão executiva e guia de apresentação por Marco
 ```
 
 ---
 
-## 🗺️ 9. Cronograma de Marcos e Entregas
+## 🗺️ 10. Cronograma de Marcos e Entregas
 
 - [x] **MÊS 01 — Iniciação & Setup (Entrega: 02/12/2026 | Peso: 10%)**
   - [x] Definição de equipe, BRD/PRD, personas e histórias de usuário
   - [x] Modelagem de dados v0.1 (23 entidades) e documento de ADRs + Diagramas C4
   - [x] Estruturação do repositório GitHub (`README`, `CONTRIBUTING`, `LICENSE`, GitFlow `main`/`develop` e templates)
-  - [x] Backlog do produto mapeado em Sprints com *Story Points*
-  - [x] Regras do Design System inclusivo e especificação de Wireframes das 5 personas
-- [ ] **MÊS 02 — Desenvolvimento I (Entrega: 13/01/2027 | Peso: 15%)**
-  - [ ] Setup PostgreSQL + PostGIS, autenticação multi-perfil (`US03`) e cadastros base (`US04` a `US07`)
+  - [x] Backlog do produto mapeado em Sprints no Trello com *Story Points*
+  - [x] Regras do Design System inclusivo e Wireframes responsivos (Desktop + Mobile) no Figma
+- [x] **MÊS 02 — Desenvolvimento I / Ciclo Core (Entrega: 13/01/2027 | Peso: 15%)**
+  - [x] Backend modular Django + DRF com `migrations`, `seed_demo` e Swagger/OpenAPI (`/api/docs/`)
+  - [x] Autenticação JWT Multi-Perfil (`US03`), proteção LGPD (`US04`), Escolas/Vagas (`US05`), Frota (`US06`) e `Enrollment` atômico (`US07`)
+  - [x] Frontend Next.js + TypeScript + Tailwind + Google Maps integrado à API e validado com build + testes
 - [ ] **MÊS 03 — Desenvolvimento II (Entrega: 17/02/2027 | Peso: 15%)**
-  - [ ] Otimizador de rotas (`US02`), gestão de viagens (`US08`), App do Monitor com Check-in/Out em 1 toque (`US01`) e painel do motorista (`US09`)
+  - [ ] Otimizador de rotas (`US02` com Google OR-Tools), gestão de viagens (`US08`), App do Monitor com Check-in/Out em 1 toque (`US01`) e painel do motorista (`US09`)
 - [ ] **MÊS 04 — Polimento & Publicação em Nuvem (Entrega: 17/03/2027 | Peso: 60%)**
   - [ ] Rastreamento em tempo real e notificações push para famílias (`US10`), painel da escola (`US11`), telemetria/auditoria LGPD e deploy Cloud (`US12`)
 
