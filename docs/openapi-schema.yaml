@@ -1,0 +1,3920 @@
+openapi: 3.0.3
+info:
+  title: Projeto 16 — API Transporte Escolar Inclusivo
+  version: 0.2.0
+  description: API REST modular (Django + DRF) para Gestão de Vagas e Adaptação de
+    Transporte Escolar Inclusivo (LBI Art. 28 e 48). Cobre US03 (RBAC/Multi-Organização),
+    US04 (Alunos, Responsáveis e Necessidades com proteção LGPD), US05 (Escolas e
+    Vagas), US06 (Frota Adaptada, Motoristas e Monitores) e US07 (Solicitações e Enrollment).
+paths:
+  /api/auth/login/:
+    post:
+      operationId: auth_login_create
+      description: |-
+        Takes a set of user credentials and returns an access and refresh JSON web
+        token pair to prove the authentication of those credentials.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPairRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPairRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPairRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenObtainPair'
+          description: ''
+  /api/auth/me/:
+    get:
+      operationId: auth_me_retrieve
+      description: Returns the authenticated user's profile, active organization,
+        and RBAC roles.
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+          description: ''
+  /api/auth/refresh/:
+    post:
+      operationId: auth_refresh_create
+      description: |-
+        Takes a refresh type JSON web token and returns an access type JSON web
+        token if the refresh token is valid.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRefresh'
+          description: ''
+  /api/enrollments/:
+    get:
+      operationId: enrollments_list
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Um número de página dentro do conjunto de resultados paginado.
+        schema:
+          type: integer
+      tags:
+      - enrollments
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedEnrollmentList'
+          description: ''
+    post:
+      operationId: enrollments_create
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      tags:
+      - enrollments
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnrollmentRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EnrollmentRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EnrollmentRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Enrollment'
+          description: ''
+  /api/enrollments/{id}/:
+    get:
+      operationId: enrollments_retrieve
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este Vínculo de Transporte (Enrollment).
+        required: true
+      tags:
+      - enrollments
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Enrollment'
+          description: ''
+    put:
+      operationId: enrollments_update
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este Vínculo de Transporte (Enrollment).
+        required: true
+      tags:
+      - enrollments
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnrollmentRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EnrollmentRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EnrollmentRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Enrollment'
+          description: ''
+    patch:
+      operationId: enrollments_partial_update
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este Vínculo de Transporte (Enrollment).
+        required: true
+      tags:
+      - enrollments
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedEnrollmentRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedEnrollmentRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedEnrollmentRequest'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Enrollment'
+          description: ''
+    delete:
+      operationId: enrollments_destroy
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este Vínculo de Transporte (Enrollment).
+        required: true
+      tags:
+      - enrollments
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/fleet/drivers/:
+    get:
+      operationId: fleet_drivers_list
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Um número de página dentro do conjunto de resultados paginado.
+        schema:
+          type: integer
+      tags:
+      - fleet
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedDriverList'
+          description: ''
+    post:
+      operationId: fleet_drivers_create
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      tags:
+      - fleet
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DriverRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DriverRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DriverRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Driver'
+          description: ''
+  /api/fleet/drivers/{id}/:
+    get:
+      operationId: fleet_drivers_retrieve
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este Motorista.
+        required: true
+      tags:
+      - fleet
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Driver'
+          description: ''
+    put:
+      operationId: fleet_drivers_update
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este Motorista.
+        required: true
+      tags:
+      - fleet
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DriverRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DriverRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DriverRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Driver'
+          description: ''
+    patch:
+      operationId: fleet_drivers_partial_update
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este Motorista.
+        required: true
+      tags:
+      - fleet
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedDriverRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedDriverRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedDriverRequest'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Driver'
+          description: ''
+    delete:
+      operationId: fleet_drivers_destroy
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este Motorista.
+        required: true
+      tags:
+      - fleet
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/fleet/monitors/:
+    get:
+      operationId: fleet_monitors_list
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Um número de página dentro do conjunto de resultados paginado.
+        schema:
+          type: integer
+      tags:
+      - fleet
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMonitorList'
+          description: ''
+    post:
+      operationId: fleet_monitors_create
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      tags:
+      - fleet
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MonitorRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MonitorRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MonitorRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Monitor'
+          description: ''
+  /api/fleet/monitors/{id}/:
+    get:
+      operationId: fleet_monitors_retrieve
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este Monitor.
+        required: true
+      tags:
+      - fleet
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Monitor'
+          description: ''
+    put:
+      operationId: fleet_monitors_update
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este Monitor.
+        required: true
+      tags:
+      - fleet
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MonitorRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MonitorRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MonitorRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Monitor'
+          description: ''
+    patch:
+      operationId: fleet_monitors_partial_update
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este Monitor.
+        required: true
+      tags:
+      - fleet
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMonitorRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedMonitorRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedMonitorRequest'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Monitor'
+          description: ''
+    delete:
+      operationId: fleet_monitors_destroy
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este Monitor.
+        required: true
+      tags:
+      - fleet
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/fleet/vehicles/:
+    get:
+      operationId: fleet_vehicles_list
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Um número de página dentro do conjunto de resultados paginado.
+        schema:
+          type: integer
+      tags:
+      - fleet
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedVehicleList'
+          description: ''
+    post:
+      operationId: fleet_vehicles_create
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      tags:
+      - fleet
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VehicleRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VehicleRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VehicleRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vehicle'
+          description: ''
+  /api/fleet/vehicles/{id}/:
+    get:
+      operationId: fleet_vehicles_retrieve
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este Veículo.
+        required: true
+      tags:
+      - fleet
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vehicle'
+          description: ''
+    put:
+      operationId: fleet_vehicles_update
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este Veículo.
+        required: true
+      tags:
+      - fleet
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VehicleRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VehicleRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VehicleRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vehicle'
+          description: ''
+    patch:
+      operationId: fleet_vehicles_partial_update
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este Veículo.
+        required: true
+      tags:
+      - fleet
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedVehicleRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedVehicleRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedVehicleRequest'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vehicle'
+          description: ''
+    delete:
+      operationId: fleet_vehicles_destroy
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este Veículo.
+        required: true
+      tags:
+      - fleet
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/guardians/:
+    get:
+      operationId: guardians_list
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Um número de página dentro do conjunto de resultados paginado.
+        schema:
+          type: integer
+      tags:
+      - guardians
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedGuardianList'
+          description: ''
+    post:
+      operationId: guardians_create
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      tags:
+      - guardians
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GuardianRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/GuardianRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GuardianRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Guardian'
+          description: ''
+  /api/guardians/{id}/:
+    get:
+      operationId: guardians_retrieve
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este Responsável.
+        required: true
+      tags:
+      - guardians
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Guardian'
+          description: ''
+    put:
+      operationId: guardians_update
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este Responsável.
+        required: true
+      tags:
+      - guardians
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GuardianRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/GuardianRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GuardianRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Guardian'
+          description: ''
+    patch:
+      operationId: guardians_partial_update
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este Responsável.
+        required: true
+      tags:
+      - guardians
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedGuardianRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedGuardianRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedGuardianRequest'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Guardian'
+          description: ''
+    delete:
+      operationId: guardians_destroy
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este Responsável.
+        required: true
+      tags:
+      - guardians
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/health/:
+    get:
+      operationId: health_retrieve
+      tags:
+      - health
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/organizations/:
+    get:
+      operationId: organizations_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Um número de página dentro do conjunto de resultados paginado.
+        schema:
+          type: integer
+      tags:
+      - organizations
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedOrganizationList'
+          description: ''
+    post:
+      operationId: organizations_create
+      tags:
+      - organizations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrganizationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OrganizationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OrganizationRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+          description: ''
+  /api/organizations/{id}/:
+    get:
+      operationId: organizations_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - organizations
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+          description: ''
+    put:
+      operationId: organizations_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - organizations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrganizationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OrganizationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OrganizationRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+          description: ''
+    patch:
+      operationId: organizations_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - organizations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedOrganizationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedOrganizationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedOrganizationRequest'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+          description: ''
+    delete:
+      operationId: organizations_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - organizations
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/requests/:
+    get:
+      operationId: requests_list
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Um número de página dentro do conjunto de resultados paginado.
+        schema:
+          type: integer
+      tags:
+      - requests
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedTransportRequestList'
+          description: ''
+    post:
+      operationId: requests_create
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      tags:
+      - requests
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransportRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TransportRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TransportRequestRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransportRequest'
+          description: ''
+  /api/requests/{id}/:
+    get:
+      operationId: requests_retrieve
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este Solicitação de Transporte.
+        required: true
+      tags:
+      - requests
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransportRequest'
+          description: ''
+    put:
+      operationId: requests_update
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este Solicitação de Transporte.
+        required: true
+      tags:
+      - requests
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransportRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TransportRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TransportRequestRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransportRequest'
+          description: ''
+    patch:
+      operationId: requests_partial_update
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este Solicitação de Transporte.
+        required: true
+      tags:
+      - requests
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTransportRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTransportRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTransportRequestRequest'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransportRequest'
+          description: ''
+    delete:
+      operationId: requests_destroy
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este Solicitação de Transporte.
+        required: true
+      tags:
+      - requests
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/requests/{id}/approve/:
+    post:
+      operationId: requests_approve_create
+      description: |-
+        Atomically approves a TransportRequest, updates Vacancy occupancy,
+        and creates the active Enrollment (US07).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este Solicitação de Transporte.
+        required: true
+      tags:
+      - requests
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransportRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TransportRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TransportRequestRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransportRequest'
+          description: ''
+  /api/requests/{id}/reject/:
+    post:
+      operationId: requests_reject_create
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este Solicitação de Transporte.
+        required: true
+      tags:
+      - requests
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransportRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TransportRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TransportRequestRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransportRequest'
+          description: ''
+  /api/schools/:
+    get:
+      operationId: schools_list
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Um número de página dentro do conjunto de resultados paginado.
+        schema:
+          type: integer
+      tags:
+      - schools
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSchoolList'
+          description: ''
+    post:
+      operationId: schools_create
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      tags:
+      - schools
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SchoolRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SchoolRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SchoolRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/School'
+          description: ''
+  /api/schools/{id}/:
+    get:
+      operationId: schools_retrieve
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este Escola.
+        required: true
+      tags:
+      - schools
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/School'
+          description: ''
+    put:
+      operationId: schools_update
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este Escola.
+        required: true
+      tags:
+      - schools
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SchoolRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SchoolRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SchoolRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/School'
+          description: ''
+    patch:
+      operationId: schools_partial_update
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este Escola.
+        required: true
+      tags:
+      - schools
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSchoolRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedSchoolRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedSchoolRequest'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/School'
+          description: ''
+    delete:
+      operationId: schools_destroy
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este Escola.
+        required: true
+      tags:
+      - schools
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/student-guardians/:
+    get:
+      operationId: student_guardians_list
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Um número de página dentro do conjunto de resultados paginado.
+        schema:
+          type: integer
+      tags:
+      - student-guardians
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedStudentGuardianList'
+          description: ''
+    post:
+      operationId: student_guardians_create
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      tags:
+      - student-guardians
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StudentGuardianRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StudentGuardianRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StudentGuardianRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentGuardian'
+          description: ''
+  /api/student-guardians/{id}/:
+    get:
+      operationId: student_guardians_retrieve
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este Vínculo Aluno-Responsável.
+        required: true
+      tags:
+      - student-guardians
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentGuardian'
+          description: ''
+    put:
+      operationId: student_guardians_update
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este Vínculo Aluno-Responsável.
+        required: true
+      tags:
+      - student-guardians
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StudentGuardianRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StudentGuardianRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StudentGuardianRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentGuardian'
+          description: ''
+    patch:
+      operationId: student_guardians_partial_update
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este Vínculo Aluno-Responsável.
+        required: true
+      tags:
+      - student-guardians
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedStudentGuardianRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedStudentGuardianRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedStudentGuardianRequest'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentGuardian'
+          description: ''
+    delete:
+      operationId: student_guardians_destroy
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este Vínculo Aluno-Responsável.
+        required: true
+      tags:
+      - student-guardians
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/student-needs/:
+    get:
+      operationId: student_needs_list
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Um número de página dentro do conjunto de resultados paginado.
+        schema:
+          type: integer
+      tags:
+      - student-needs
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedStudentNeedList'
+          description: ''
+    post:
+      operationId: student_needs_create
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      tags:
+      - student-needs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StudentNeedRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StudentNeedRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StudentNeedRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentNeed'
+          description: ''
+  /api/student-needs/{id}/:
+    get:
+      operationId: student_needs_retrieve
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este Necessidade de Deslocamento.
+        required: true
+      tags:
+      - student-needs
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentNeed'
+          description: ''
+    put:
+      operationId: student_needs_update
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este Necessidade de Deslocamento.
+        required: true
+      tags:
+      - student-needs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StudentNeedRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StudentNeedRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StudentNeedRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentNeed'
+          description: ''
+    patch:
+      operationId: student_needs_partial_update
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este Necessidade de Deslocamento.
+        required: true
+      tags:
+      - student-needs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedStudentNeedRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedStudentNeedRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedStudentNeedRequest'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentNeed'
+          description: ''
+    delete:
+      operationId: student_needs_destroy
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este Necessidade de Deslocamento.
+        required: true
+      tags:
+      - student-needs
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/students/:
+    get:
+      operationId: students_list
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Um número de página dentro do conjunto de resultados paginado.
+        schema:
+          type: integer
+      tags:
+      - students
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedStudentList'
+          description: ''
+    post:
+      operationId: students_create
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      tags:
+      - students
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StudentRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StudentRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StudentRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Student'
+          description: ''
+  /api/students/{id}/:
+    get:
+      operationId: students_retrieve
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este Aluno.
+        required: true
+      tags:
+      - students
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Student'
+          description: ''
+    put:
+      operationId: students_update
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este Aluno.
+        required: true
+      tags:
+      - students
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StudentRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StudentRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StudentRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Student'
+          description: ''
+    patch:
+      operationId: students_partial_update
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este Aluno.
+        required: true
+      tags:
+      - students
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedStudentRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedStudentRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedStudentRequest'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Student'
+          description: ''
+    delete:
+      operationId: students_destroy
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este Aluno.
+        required: true
+      tags:
+      - students
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/vacancies/:
+    get:
+      operationId: vacancies_list
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Um número de página dentro do conjunto de resultados paginado.
+        schema:
+          type: integer
+      tags:
+      - vacancies
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedVacancyList'
+          description: ''
+    post:
+      operationId: vacancies_create
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      tags:
+      - vacancies
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VacancyRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VacancyRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VacancyRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vacancy'
+          description: ''
+  /api/vacancies/{id}/:
+    get:
+      operationId: vacancies_retrieve
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este Vaga Escolar.
+        required: true
+      tags:
+      - vacancies
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vacancy'
+          description: ''
+    put:
+      operationId: vacancies_update
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este Vaga Escolar.
+        required: true
+      tags:
+      - vacancies
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VacancyRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VacancyRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VacancyRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vacancy'
+          description: ''
+    patch:
+      operationId: vacancies_partial_update
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este Vaga Escolar.
+        required: true
+      tags:
+      - vacancies
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedVacancyRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedVacancyRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedVacancyRequest'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vacancy'
+          description: ''
+    delete:
+      operationId: vacancies_destroy
+      description: |-
+        Ensures multi-tenant isolation by filtering querysets to the authenticated
+        user's active organizations (ADR-004 / US03).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Um string UUID que identifica este Vaga Escolar.
+        required: true
+      tags:
+      - vacancies
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+components:
+  schemas:
+    Driver:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        organization:
+          type: string
+          format: uuid
+        user:
+          type: string
+          format: uuid
+          nullable: true
+        full_name:
+          type: string
+          maxLength: 255
+        cpf:
+          type: string
+          maxLength: 14
+        cnh_number:
+          type: string
+          maxLength: 30
+        cnh_category:
+          type: string
+          maxLength: 5
+        cnh_expiration:
+          type: string
+          format: date
+        is_cnh_expired:
+          type: boolean
+          readOnly: true
+        is_active:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - cnh_expiration
+      - cnh_number
+      - cpf
+      - created_at
+      - full_name
+      - id
+      - is_cnh_expired
+      - updated_at
+    DriverRequest:
+      type: object
+      properties:
+        organization:
+          type: string
+          format: uuid
+        user:
+          type: string
+          format: uuid
+          nullable: true
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        cpf:
+          type: string
+          minLength: 1
+          maxLength: 14
+        cnh_number:
+          type: string
+          minLength: 1
+          maxLength: 30
+        cnh_category:
+          type: string
+          minLength: 1
+          maxLength: 5
+        cnh_expiration:
+          type: string
+          format: date
+        is_active:
+          type: boolean
+      required:
+      - cnh_expiration
+      - cnh_number
+      - cpf
+      - full_name
+    Enrollment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        student:
+          type: string
+          format: uuid
+        student_name:
+          type: string
+          readOnly: true
+        school:
+          type: string
+          format: uuid
+        school_name:
+          type: string
+          readOnly: true
+        request:
+          type: string
+          format: uuid
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+          nullable: true
+        status:
+          $ref: '#/components/schemas/EnrollmentStatusEnum'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - request
+      - school
+      - school_name
+      - student
+      - student_name
+      - updated_at
+    EnrollmentRequest:
+      type: object
+      properties:
+        student:
+          type: string
+          format: uuid
+        school:
+          type: string
+          format: uuid
+        request:
+          type: string
+          format: uuid
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+          nullable: true
+        status:
+          $ref: '#/components/schemas/EnrollmentStatusEnum'
+      required:
+      - request
+      - school
+      - student
+    EnrollmentStatusEnum:
+      enum:
+      - ACTIVE
+      - SUSPENDED
+      - ENDED
+      type: string
+      description: |-
+        * `ACTIVE` - Ativo
+        * `SUSPENDED` - Suspenso
+        * `ENDED` - Encerrado
+    Guardian:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        organization:
+          type: string
+          format: uuid
+        user:
+          type: string
+          format: uuid
+          nullable: true
+        full_name:
+          type: string
+          maxLength: 255
+        cpf:
+          type: string
+          maxLength: 14
+        phone:
+          type: string
+          maxLength: 20
+        email:
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 255
+          - type: string
+            maxLength: 0
+        is_active:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - cpf
+      - created_at
+      - full_name
+      - id
+      - phone
+      - updated_at
+    GuardianRequest:
+      type: object
+      properties:
+        organization:
+          type: string
+          format: uuid
+        user:
+          type: string
+          format: uuid
+          nullable: true
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        cpf:
+          type: string
+          minLength: 1
+          maxLength: 14
+        phone:
+          type: string
+          minLength: 1
+          maxLength: 20
+        email:
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 255
+          - type: string
+            maxLength: 0
+        is_active:
+          type: boolean
+      required:
+      - cpf
+      - full_name
+      - phone
+    Monitor:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        organization:
+          type: string
+          format: uuid
+        user:
+          type: string
+          format: uuid
+          nullable: true
+        full_name:
+          type: string
+          maxLength: 255
+        cpf:
+          type: string
+          maxLength: 14
+        phone:
+          type: string
+          maxLength: 20
+        is_active:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - cpf
+      - created_at
+      - full_name
+      - id
+      - phone
+      - updated_at
+    MonitorRequest:
+      type: object
+      properties:
+        organization:
+          type: string
+          format: uuid
+        user:
+          type: string
+          format: uuid
+          nullable: true
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        cpf:
+          type: string
+          minLength: 1
+          maxLength: 14
+        phone:
+          type: string
+          minLength: 1
+          maxLength: 20
+        is_active:
+          type: boolean
+      required:
+      - cpf
+      - full_name
+      - phone
+    Organization:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 255
+        cnpj:
+          type: string
+          maxLength: 18
+        organization_type:
+          $ref: '#/components/schemas/OrganizationTypeEnum'
+        is_active:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - cnpj
+      - created_at
+      - id
+      - name
+      - updated_at
+    OrganizationRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        cnpj:
+          type: string
+          minLength: 1
+          maxLength: 18
+        organization_type:
+          $ref: '#/components/schemas/OrganizationTypeEnum'
+        is_active:
+          type: boolean
+      required:
+      - cnpj
+      - name
+    OrganizationTypeEnum:
+      enum:
+      - MUNICIPALITY
+      - SCHOOL_NETWORK
+      - CONSORTIUM
+      type: string
+      description: |-
+        * `MUNICIPALITY` - Prefeitura Municipal
+        * `SCHOOL_NETWORK` - Rede Escolar
+        * `CONSORTIUM` - Consórcio Intermunicipal
+    PaginatedDriverList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Driver'
+    PaginatedEnrollmentList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Enrollment'
+    PaginatedGuardianList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Guardian'
+    PaginatedMonitorList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Monitor'
+    PaginatedOrganizationList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Organization'
+    PaginatedSchoolList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/School'
+    PaginatedStudentGuardianList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudentGuardian'
+    PaginatedStudentList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Student'
+    PaginatedStudentNeedList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudentNeed'
+    PaginatedTransportRequestList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/TransportRequest'
+    PaginatedVacancyList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Vacancy'
+    PaginatedVehicleList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Vehicle'
+    PatchedDriverRequest:
+      type: object
+      properties:
+        organization:
+          type: string
+          format: uuid
+        user:
+          type: string
+          format: uuid
+          nullable: true
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        cpf:
+          type: string
+          minLength: 1
+          maxLength: 14
+        cnh_number:
+          type: string
+          minLength: 1
+          maxLength: 30
+        cnh_category:
+          type: string
+          minLength: 1
+          maxLength: 5
+        cnh_expiration:
+          type: string
+          format: date
+        is_active:
+          type: boolean
+    PatchedEnrollmentRequest:
+      type: object
+      properties:
+        student:
+          type: string
+          format: uuid
+        school:
+          type: string
+          format: uuid
+        request:
+          type: string
+          format: uuid
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+          nullable: true
+        status:
+          $ref: '#/components/schemas/EnrollmentStatusEnum'
+    PatchedGuardianRequest:
+      type: object
+      properties:
+        organization:
+          type: string
+          format: uuid
+        user:
+          type: string
+          format: uuid
+          nullable: true
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        cpf:
+          type: string
+          minLength: 1
+          maxLength: 14
+        phone:
+          type: string
+          minLength: 1
+          maxLength: 20
+        email:
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 255
+          - type: string
+            maxLength: 0
+        is_active:
+          type: boolean
+    PatchedMonitorRequest:
+      type: object
+      properties:
+        organization:
+          type: string
+          format: uuid
+        user:
+          type: string
+          format: uuid
+          nullable: true
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        cpf:
+          type: string
+          minLength: 1
+          maxLength: 14
+        phone:
+          type: string
+          minLength: 1
+          maxLength: 20
+        is_active:
+          type: boolean
+    PatchedOrganizationRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        cnpj:
+          type: string
+          minLength: 1
+          maxLength: 18
+        organization_type:
+          $ref: '#/components/schemas/OrganizationTypeEnum'
+        is_active:
+          type: boolean
+    PatchedSchoolRequest:
+      type: object
+      properties:
+        organization:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        address:
+          type: string
+          minLength: 1
+        latitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
+          nullable: true
+        longitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
+          nullable: true
+        phone:
+          type: string
+          maxLength: 20
+        is_active:
+          type: boolean
+    PatchedStudentGuardianRequest:
+      type: object
+      properties:
+        student:
+          type: string
+          format: uuid
+        guardian:
+          type: string
+          format: uuid
+        relationship:
+          type: string
+          minLength: 1
+          maxLength: 50
+        is_primary:
+          type: boolean
+        can_receive_notifications:
+          type: boolean
+    PatchedStudentNeedRequest:
+      type: object
+      properties:
+        student:
+          type: string
+          format: uuid
+        wheelchair_type:
+          $ref: '#/components/schemas/WheelchairTypeEnum'
+        requires_companion:
+          type: boolean
+        boarding_assistance:
+          type: boolean
+        mobility_notes:
+          type: string
+    PatchedStudentRequest:
+      type: object
+      properties:
+        organization:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        birth_date:
+          type: string
+          format: date
+        registration_number:
+          type: string
+          minLength: 1
+          maxLength: 50
+        is_active:
+          type: boolean
+        need:
+          allOf:
+          - $ref: '#/components/schemas/StudentNeedInlineRequest'
+          nullable: true
+    PatchedTransportRequestRequest:
+      type: object
+      properties:
+        student:
+          type: string
+          format: uuid
+        school:
+          type: string
+          format: uuid
+        vacancy:
+          type: string
+          format: uuid
+          nullable: true
+        pickup_address:
+          type: string
+          minLength: 1
+        pickup_latitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
+          nullable: true
+        pickup_longitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
+          nullable: true
+        status:
+          $ref: '#/components/schemas/StatusC35Enum'
+    PatchedVacancyRequest:
+      type: object
+      properties:
+        school:
+          type: string
+          format: uuid
+        school_year:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+          default: 2027
+        total_capacity:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        accessible_capacity:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        occupied_total:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        occupied_accessible:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        status:
+          $ref: '#/components/schemas/VacancyStatusEnum'
+    PatchedVehicleRequest:
+      type: object
+      properties:
+        organization:
+          type: string
+          format: uuid
+        plate:
+          type: string
+          minLength: 1
+          maxLength: 10
+        model:
+          type: string
+          minLength: 1
+          maxLength: 100
+        brand:
+          type: string
+          minLength: 1
+          maxLength: 100
+        manufacturing_year:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        passenger_capacity:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        wheelchair_capacity:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        has_hydraulic_lift:
+          type: boolean
+        is_active:
+          type: boolean
+    School:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        organization:
+          type: string
+          format: uuid
+        name:
+          type: string
+          maxLength: 255
+        address:
+          type: string
+        latitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
+          nullable: true
+        longitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
+          nullable: true
+        phone:
+          type: string
+          maxLength: 20
+        is_active:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - address
+      - created_at
+      - id
+      - name
+      - updated_at
+    SchoolRequest:
+      type: object
+      properties:
+        organization:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        address:
+          type: string
+          minLength: 1
+        latitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
+          nullable: true
+        longitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
+          nullable: true
+        phone:
+          type: string
+          maxLength: 20
+        is_active:
+          type: boolean
+      required:
+      - address
+      - name
+    StatusC35Enum:
+      enum:
+      - PENDING
+      - UNDER_REVIEW
+      - APPROVED
+      - REJECTED
+      - CANCELLED
+      type: string
+      description: |-
+        * `PENDING` - Pendente
+        * `UNDER_REVIEW` - Em Análise
+        * `APPROVED` - Aprovada
+        * `REJECTED` - Rejeitada
+        * `CANCELLED` - Cancelada
+    Student:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        organization:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+          maxLength: 255
+        birth_date:
+          type: string
+          format: date
+        registration_number:
+          type: string
+          maxLength: 50
+        is_active:
+          type: boolean
+        need:
+          allOf:
+          - $ref: '#/components/schemas/StudentNeedInline'
+          nullable: true
+        guardians:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudentGuardian'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - birth_date
+      - created_at
+      - full_name
+      - guardians
+      - id
+      - registration_number
+      - updated_at
+    StudentGuardian:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        student:
+          type: string
+          format: uuid
+        student_name:
+          type: string
+          readOnly: true
+        guardian:
+          type: string
+          format: uuid
+        guardian_name:
+          type: string
+          readOnly: true
+        guardian_phone:
+          type: string
+          readOnly: true
+        relationship:
+          type: string
+          maxLength: 50
+        is_primary:
+          type: boolean
+        can_receive_notifications:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - guardian
+      - guardian_name
+      - guardian_phone
+      - id
+      - relationship
+      - student
+      - student_name
+    StudentGuardianRequest:
+      type: object
+      properties:
+        student:
+          type: string
+          format: uuid
+        guardian:
+          type: string
+          format: uuid
+        relationship:
+          type: string
+          minLength: 1
+          maxLength: 50
+        is_primary:
+          type: boolean
+        can_receive_notifications:
+          type: boolean
+      required:
+      - guardian
+      - relationship
+      - student
+    StudentNeed:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        student:
+          type: string
+          format: uuid
+        wheelchair_type:
+          $ref: '#/components/schemas/WheelchairTypeEnum'
+        wheelchair_type_display:
+          type: string
+          readOnly: true
+        requires_companion:
+          type: boolean
+        boarding_assistance:
+          type: boolean
+        mobility_notes:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - student
+      - updated_at
+      - wheelchair_type_display
+    StudentNeedInline:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        wheelchair_type:
+          $ref: '#/components/schemas/WheelchairTypeEnum'
+        wheelchair_type_display:
+          type: string
+          readOnly: true
+        requires_companion:
+          type: boolean
+        boarding_assistance:
+          type: boolean
+        mobility_notes:
+          type: string
+      required:
+      - id
+      - wheelchair_type_display
+    StudentNeedInlineRequest:
+      type: object
+      properties:
+        wheelchair_type:
+          $ref: '#/components/schemas/WheelchairTypeEnum'
+        requires_companion:
+          type: boolean
+        boarding_assistance:
+          type: boolean
+        mobility_notes:
+          type: string
+    StudentNeedRequest:
+      type: object
+      properties:
+        student:
+          type: string
+          format: uuid
+        wheelchair_type:
+          $ref: '#/components/schemas/WheelchairTypeEnum'
+        requires_companion:
+          type: boolean
+        boarding_assistance:
+          type: boolean
+        mobility_notes:
+          type: string
+      required:
+      - student
+    StudentRequest:
+      type: object
+      properties:
+        organization:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        birth_date:
+          type: string
+          format: date
+        registration_number:
+          type: string
+          minLength: 1
+          maxLength: 50
+        is_active:
+          type: boolean
+        need:
+          allOf:
+          - $ref: '#/components/schemas/StudentNeedInlineRequest'
+          nullable: true
+      required:
+      - birth_date
+      - full_name
+      - registration_number
+    TokenObtainPair:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+          readOnly: true
+      required:
+      - access
+      - refresh
+    TokenObtainPairRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          writeOnly: true
+          minLength: 1
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - email
+      - password
+    TokenRefresh:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+      required:
+      - access
+    TokenRefreshRequest:
+      type: object
+      properties:
+        refresh:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - refresh
+    TransportRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        student:
+          type: string
+          format: uuid
+        student_name:
+          type: string
+          readOnly: true
+        school:
+          type: string
+          format: uuid
+        school_name:
+          type: string
+          readOnly: true
+        vacancy:
+          type: string
+          format: uuid
+          nullable: true
+        pickup_address:
+          type: string
+        pickup_latitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
+          nullable: true
+        pickup_longitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
+          nullable: true
+        status:
+          $ref: '#/components/schemas/StatusC35Enum'
+        wheelchair_type:
+          type: string
+          readOnly: true
+        enrollment_id:
+          type: string
+          readOnly: true
+        requested_at:
+          type: string
+          format: date-time
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - enrollment_id
+      - id
+      - pickup_address
+      - requested_at
+      - school
+      - school_name
+      - student
+      - student_name
+      - updated_at
+      - wheelchair_type
+    TransportRequestRequest:
+      type: object
+      properties:
+        student:
+          type: string
+          format: uuid
+        school:
+          type: string
+          format: uuid
+        vacancy:
+          type: string
+          format: uuid
+          nullable: true
+        pickup_address:
+          type: string
+          minLength: 1
+        pickup_latitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
+          nullable: true
+        pickup_longitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,7})?$
+          nullable: true
+        status:
+          $ref: '#/components/schemas/StatusC35Enum'
+      required:
+      - pickup_address
+      - school
+      - student
+    UserProfile:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        full_name:
+          type: string
+          maxLength: 255
+        email:
+          type: string
+          format: email
+          maxLength: 255
+        phone:
+          type: string
+          maxLength: 20
+        is_active:
+          type: boolean
+        primary_role:
+          type: string
+          readOnly: true
+        primary_organization_id:
+          type: string
+          readOnly: true
+        primary_organization_name:
+          type: string
+          readOnly: true
+        can_view_sensitive_mobility_notes:
+          type: boolean
+          readOnly: true
+        memberships:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - can_view_sensitive_mobility_notes
+      - created_at
+      - email
+      - full_name
+      - id
+      - memberships
+      - primary_organization_id
+      - primary_organization_name
+      - primary_role
+    Vacancy:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        school:
+          type: string
+          format: uuid
+        school_name:
+          type: string
+          readOnly: true
+        school_year:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+          default: 2027
+        total_capacity:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        accessible_capacity:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        occupied_total:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        occupied_accessible:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        available_total:
+          type: integer
+          readOnly: true
+        available_accessible:
+          type: integer
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/VacancyStatusEnum'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - accessible_capacity
+      - available_accessible
+      - available_total
+      - created_at
+      - id
+      - school
+      - school_name
+      - total_capacity
+      - updated_at
+    VacancyRequest:
+      type: object
+      properties:
+        school:
+          type: string
+          format: uuid
+        school_year:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+          default: 2027
+        total_capacity:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        accessible_capacity:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        occupied_total:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        occupied_accessible:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        status:
+          $ref: '#/components/schemas/VacancyStatusEnum'
+      required:
+      - accessible_capacity
+      - school
+      - total_capacity
+    VacancyStatusEnum:
+      enum:
+      - OPEN
+      - FULL
+      - CLOSED
+      type: string
+      description: |-
+        * `OPEN` - Aberta
+        * `FULL` - Lotada
+        * `CLOSED` - Encerrada
+    Vehicle:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        organization:
+          type: string
+          format: uuid
+        plate:
+          type: string
+          maxLength: 10
+        model:
+          type: string
+          maxLength: 100
+        brand:
+          type: string
+          maxLength: 100
+        manufacturing_year:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        passenger_capacity:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        wheelchair_capacity:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        has_hydraulic_lift:
+          type: boolean
+        is_active:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - brand
+      - created_at
+      - id
+      - manufacturing_year
+      - model
+      - passenger_capacity
+      - plate
+      - updated_at
+    VehicleRequest:
+      type: object
+      properties:
+        organization:
+          type: string
+          format: uuid
+        plate:
+          type: string
+          minLength: 1
+          maxLength: 10
+        model:
+          type: string
+          minLength: 1
+          maxLength: 100
+        brand:
+          type: string
+          minLength: 1
+          maxLength: 100
+        manufacturing_year:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        passenger_capacity:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        wheelchair_capacity:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        has_hydraulic_lift:
+          type: boolean
+        is_active:
+          type: boolean
+      required:
+      - brand
+      - manufacturing_year
+      - model
+      - passenger_capacity
+      - plate
+    WheelchairTypeEnum:
+      enum:
+      - NONE
+      - MANUAL
+      - MOTORIZED
+      - ADAPTED_STROLLER
+      type: string
+      description: |-
+        * `NONE` - Não utiliza cadeira de rodas
+        * `MANUAL` - Cadeira de Rodas Manual
+        * `MOTORIZED` - Cadeira de Rodas Motorizada
+        * `ADAPTED_STROLLER` - Carrinho Adaptado
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
