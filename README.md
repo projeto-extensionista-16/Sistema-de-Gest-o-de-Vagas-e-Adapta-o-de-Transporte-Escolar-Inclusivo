@@ -144,6 +144,7 @@ Todos os artefatos exigidos pela disciplina estão organizados por Marco para fa
 | :--- | :--- | :--- |
 | **1. BRD, PRD e Personas** | [`docs/premissa_projeto.md`](docs/premissa_projeto.md) | Problema, metas (LBI Art. 28 e 48), mapa `As-Is / To-Be`, `US01`, `US02` e as 5 Personas. |
 | **2. Arquitetura, ADRs e C4** | [`docs/ADR-arquitetura.md`](docs/ADR-arquitetura.md) | `ADR-001` a `ADR-005` + Diagramas C4 (Contexto, Contêineres, Módulos Django e Infraestrutura Cloud) em Mermaid. |
+| **2b. Diagramas UML & Processos** | [`docs/diagramas-uml-processos.md`](docs/diagramas-uml-processos.md) | **Diagrama de Processos** (raias ponta a ponta), **Diagrama de Classes (UML)** e **Diagrama de Casos de Uso (UML)** em Mermaid. |
 | **3. Modelagem de Dados (v0.1)** | [`docs/modelagem-arquitetura-v0.1.md`](docs/modelagem-arquitetura-v0.1.md) | Dicionário completo das 23 entidades em 6 domínios, cardinalidades, regras de integridade e LGPD. |
 | **4. Backlog, Sprints e Kanban** | [`docs/backlog-sprint-planning.md`](docs/backlog-sprint-planning.md) & [📋 Quadro Kanban no Trello](https://trello.com/b/mrON8JzB/projeto-16-transporte-escolar-inclusivo-kanban-backlog) | Épicos, 16 Histórias de Usuário/Entregáveis pontuadas em *Story Points* (128 pts) e distribuídas nos Marcos M1 a M4. |
 | **5. Wireframes Responsivos** | [`docs/wireframes-fluxo-telas.md`](docs/wireframes-fluxo-telas.md) & [🎨 Protótipo no Figma](https://www.figma.com/design/caIccM5BeNfomthMS7QNVl) | 10 telas editáveis (5 Desktop `1440×900` + 5 Mobile `390×844`) baseadas nas 5 Personas e cenários de uso. |
@@ -220,10 +221,11 @@ npm run dev
 │   │   ├── schools/          # School, Vacancy, TransportRequest (approve atômico), Enrollment
 │   │   └── fleet/            # Vehicle (elevador hidráulico), Driver (validação CNH), Monitor
 │   └── manage.py
-├── docs/                     # Documentação Técnica, Arquitetura, Backlog, OpenAPI e UX
+├── docs/                     # Documentação Técnica, Arquitetura, UML, Backlog, OpenAPI e UX
 │   ├── ADR-arquitetura.md
 │   ├── backlog-sprint-planning.md
 │   ├── design-system-rules.md
+│   ├── diagramas-uml-processos.md
 │   ├── modelagem-arquitetura-v0.1.md
 │   ├── openapi-schema.yaml
 │   ├── premissa_projeto.md
